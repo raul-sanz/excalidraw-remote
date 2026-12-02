@@ -1,0 +1,14 @@
+services:
+  draw:
+    build: .
+    container_name: draw-central
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      SCENES_USER: ${SCENES_USER:-admin}
+      SCENES_PASS: ${SCENES_PASS:?pon SCENES_PASS en el .env}
+      AUTH_SECRET: ${AUTH_SECRET:?pon AUTH_SECRET en el .env}
+      DB_PATH: /app/data/draw.db
+    volumes:
+      - ./data:/app/data

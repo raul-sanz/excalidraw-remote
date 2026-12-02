@@ -1,0 +1,8 @@
+node_modules
+.next
+data/*.db*
+.env.local
+.env
+Dockerfile
+docker-compose.yml
+.git

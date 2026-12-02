@@ -1,36 +1,38 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# draw-central
 
-## Getting Started
+Excalidraw self-hosted con persistencia central. Un solo proyecto Next.js
+(front + API), login simple y SQLite en un volumen. Un solo contenedor Docker.
 
-First, run the development server:
+## Uso local (sin docker)
 
 ```bash
+cd ~/code/draw-central
+cp .env.example .env.local   # ajusta SCENES_USER / SCENES_PASS / AUTH_SECRET
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+# abre http://localhost:3000/b/mi-tablero
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- `/login` → usuario y contraseña del `.env.local`.
+- `/` → lista de tableros + crear nuevos.
+- `/b/:id` → editor. Guarda solo (debounce ~1s) vía `PUT /api/scenes/:id`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Deploy (un solo docker)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+cp .env.example .env   # SCENES_PASS y AUTH_SECRET obligatorios
+docker compose up -d --build
+# http://tu-server:3000
+```
 
-## Learn More
+La DB vive en `./data/draw.db` (volumen). Caddy por delante solo como
+reverse proxy si lo quieres en un subdominio.
 
-To learn more about Next.js, take a look at the following resources:
+## Notas
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Auth: un solo usuario (`SCENES_USER`/`SCENES_PASS`), sesión en cookie
+  `httpOnly` firmada con `AUTH_SECRET` (7 días). Sin registro.
+- SQLite vía `node:sqlite` (Node 24, sin nativos que compilar).
+- Fonts de Excalidraw copiadas a `public/fonts` (`EXCALIDRAW_ASSET_PATH="/"`),
+  sin depender del CDN.
+- Última escritura gana; sin colaboración realtime en v1.
